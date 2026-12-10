@@ -1,0 +1,40 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build",
+            "type": "shell",
+            "command": "dotnet",
+            "args": [
+                "build",
+                "-c",
+                "Release"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/src"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "Publish Release",
+            "type": "shell",
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-Command",
+                "$ErrorActionPreference = 'Stop'; $path = 'GetUp.csproj'; $text = Get-Content $path -Raw; $m = [regex]::Match($text, '<Version>(\\d+)\\.(\\d+)\\.(\\d+)</Version>'); if (-not $m.Success) { throw 'Version element not found in GetUp.csproj' }; $nv = '{0}.{1}.{2}' -f [int]$m.Groups[1].Value, [int]$m.Groups[2].Value, ([int]$m.Groups[3].Value + 1); $text = [regex]::Replace($text, '<Version>\\d+\\.\\d+\\.\\d+</Version>', \"<Version>$nv</Version>\", 1); Set-Content -Path $path -Value $text -NoNewline; Write-Host \"Bumped version to $nv\"; dotnet publish -c Release"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/src"
+            },
+            "group": "build",
+            "problemMatcher": []
+        }
+    ]
+}

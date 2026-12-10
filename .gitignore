@@ -1,0 +1,4 @@
+# Build output
+/release/
+bin/
+obj/

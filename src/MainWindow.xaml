@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="GetUp.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:GetUp.Models"
+    Title="GetUp">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Modern title bar (content extends into it; set in code-behind) -->
+        <Grid x:Name="AppTitleBar" Grid.Row="0" Height="44" Margin="16,0,16,0">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <FontIcon x:Name="TitleBarIcon" Glyph="&#xE895;" FontSize="16" RenderTransformOrigin="0.5,0.5">
+                    <FontIcon.RenderTransform>
+                        <CompositeTransform x:Name="TitleBarIconTransform" />
+                    </FontIcon.RenderTransform>
+                </FontIcon>
+                <TextBlock Text="GetUp" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Error line only. Progress is shown by spinning the title-bar icon;
+             counts live in the section titles. -->
+        <StackPanel x:Name="StatusRow" Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="16,4,16,12" Visibility="Collapsed">
+            <TextBlock x:Name="StatusText"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="16,0,16,16" Spacing="20">
+
+                <!-- Update Available. Hidden entirely when nothing is stale;
+                     the Fresh section's Check Now button takes its place. -->
+                <StackPanel x:Name="StaleSection" Spacing="8" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="StaleTitle" Grid.Column="0" Text="Stale" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <Button x:Name="UpdateAllButton" Grid.Column="1" Content="Update All"
+                                Style="{StaticResource AccentButtonStyle}" Click="UpdateAllButton_Click" />
+                    </Grid>
+
+                    <ListView x:Name="UpdateAvailableList" SelectionMode="None" BorderThickness="1"
+                              BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" CornerRadius="6"
+                              Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="14,2" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="models:PackageInfo">
+                                <Grid MinHeight="36">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{x:Bind Name}" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <!-- Plain right-aligned version text (no pill), centre-aligned with the
+                                         name at the same font size so the baselines line up. -->
+                                    <StackPanel Grid.Column="1" Margin="12,0,0,0" Orientation="Horizontal" Spacing="6"
+                                                VerticalAlignment="Center" HorizontalAlignment="Right"
+                                                Visibility="{x:Bind VersionVisibility, Mode=OneWay}">
+                                        <TextBlock Text="{x:Bind Version}" />
+                                        <TextBlock Text="⭢" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Text="{x:Bind LatestVersion}" FontWeight="SemiBold"
+                                                   Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                    </StackPanel>
+                                    <ProgressRing Grid.Column="1" Margin="12,0,0,0" Width="16" Height="16"
+                                                  HorizontalAlignment="Right" VerticalAlignment="Center" IsActive="True"
+                                                  Visibility="{x:Bind UpdatingVisibility, Mode=OneWay}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+
+                <!-- Up to Date -->
+                <StackPanel Spacing="8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="FreshTitle" Grid.Column="0" Text="Fresh" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <!-- Shown only when nothing is stale: re-runs the scan. -->
+                        <Button x:Name="CheckNowButton" Grid.Column="1" Content="Check Now"
+                                Style="{StaticResource AccentButtonStyle}" Click="CheckNowButton_Click"
+                                Visibility="Collapsed" />
+                    </Grid>
+
+                    <TextBlock x:Name="NoPackagesText" Text="No WinGET packages found."
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed" />
+
+                    <ListView x:Name="UpToDateList" SelectionMode="None" BorderThickness="1"
+                              BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" CornerRadius="6"
+                              Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="14,2" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="models:PackageInfo">
+                                <Grid MinHeight="36">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{x:Bind Name}" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="{x:Bind Version}"
+                                               VerticalAlignment="Center" HorizontalAlignment="Right"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>
