@@ -12,12 +12,19 @@ dotnet publish -c Release
 ..\release\GetUp.exe
 ```
 
-`release\` at the project root contains **only** the one portable
-`GetUp.exe` (~157 MB): self-contained single-file, so no .NET or
-Windows App SDK runtime prerequisite on the target machine (Windows 10
-1809+). The size is the floor imposed by the Windows App SDK itself;
-the settings live in `GetUp.csproj` (mirrored in
-`Properties/PublishProfiles/win-x64-portable.pubxml`).
+`release\` at the project root contains the framework-dependent build:
+`GetUp.exe` plus its DLLs (~36 MB total, unpackaged — not single-file,
+since WinUI 3's native components must sit next to the exe in this mode).
+Neither runtime is bundled, so the target machine (Windows 10 1809+)
+needs the .NET 8 runtime and the Windows App Runtime 2.x installed:
+
+```powershell
+winget install --id Microsoft.DotNet.DesktopRuntime.8
+winget install --id Microsoft.WindowsAppRuntime.2
+```
+
+The settings live in `GetUp.csproj` (mirrored in
+`Properties/PublishProfiles/win-x64-framework-dependent.pubxml`).
 
 ## How it works
 

@@ -16,15 +16,16 @@
     <UseWinUI>true</UseWinUI>
     <EnableMsixTooling>true</EnableMsixTooling>
 
-    <!-- Unpackaged (no MSIX), portable: `dotnet publish -c Release` from this
-         folder emits a single self-contained GetUp.exe into ..\release\ at the
-         project root. No .NET or Windows App SDK runtime prerequisite. -->
+    <!-- Unpackaged (no MSIX), framework-dependent: `dotnet publish -c Release`
+         from this folder emits GetUp.exe + its DLLs (~36 MB) into ..\release\
+         at the project root. Neither runtime is bundled — the target machine
+         needs .NET 8 and the Windows App Runtime 2.x installed (see README).
+         Not single-file: WinUI 3's native components must sit next to the exe
+         in framework-dependent mode (single-file builds crash on startup). -->
     <WindowsPackageType>None</WindowsPackageType>
-    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
-    <SelfContained>true</SelfContained>
-    <PublishSingleFile>true</PublishSingleFile>
-    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
-    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>false</PublishSingleFile>
     <PublishDir>..\release\</PublishDir>
     <DebugType>None</DebugType>
     <DebugSymbols>false</DebugSymbols>
@@ -34,8 +35,8 @@
   <ItemGroup>
     <!-- Only WinUI + Base: the full meta-package also pulls in AI/ML,
          WebView2 and InteractiveExperiences natives this app never uses. -->
-    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.6.4" />
-    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.6.4" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.0" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.7.0" />
   </ItemGroup>
 
 </Project>
